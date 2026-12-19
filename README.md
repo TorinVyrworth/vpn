@@ -61,3 +61,26 @@ vpn operates three environments.
 
 ### Secrets Management
 All secrets in environment variables — never hardcoded. Rotate quarterly via Vault.
+
+
+## Install on Kubernetes
+
+### Helm (simplest)
+```bash
+helm repo add repo https://charts.example.com
+helm repo update
+helm install my-vpn repo/vpn \
+  --set env.vpn_JWT_SECRET=$(openssl rand -hex 32)
+```
+
+### kubectl (raw manifests)
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl create secret generic vpn-secret --from-literal=jwt-secret=$(openssl rand -hex 32)
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/ingress.yaml
+```
+
+Wait for rollout: `kubectl rollout status deploy/vpn -n vpn`
